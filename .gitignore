@@ -1,0 +1,12 @@
+*.csv
+*.parquet
+data/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.env
+*.log
+.venv/
+*.egg-info/
+uv.lock
+
