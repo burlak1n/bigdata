@@ -1,8 +1,6 @@
-version: '3.8'
-
 services:
   postgres:
-    image: postgres:18
+    image: postgres:18-alpine
     container_name: bigdata_postgres
     environment:
       POSTGRES_DB: taxidata
@@ -39,66 +37,11 @@ services:
       SUPERSET_SECRET_KEY: supersecretkey123
     networks:
       - bigdata_network
-
-  namenode:
-    image: bde2020/hadoop-namenode:2.0.0-hadoop3.2.1-java8
-    container_name: bigdata_namenode
-    environment:
-      CLUSTER_NAME: bigdata
-      CORE_CONF_fs_defaultFS: hdfs://namenode:9000
-    ports:
-      - "9870:9870"
-      - "9000:9000"
-    volumes:
-      - namenode_data:/hadoop/dfs/name
-      - ./data:/data
-    networks:
-      - bigdata_network
-
-  datanode:
-    image: bde2020/hadoop-datanode:2.0.0-hadoop3.2.1-java8
-    container_name: bigdata_datanode
-    environment:
-      CORE_CONF_fs_defaultFS: hdfs://namenode:9000
-    volumes:
-      - datanode_data:/hadoop/dfs/data
-    networks:
-      - bigdata_network
-    depends_on:
-      - namenode
-
-  hive-server:
-    image: bde2020/hive:2.3.2-postgresql-metastore
-    container_name: bigdata_hive
-    environment:
-      HIVE_CORE_CONF_javax_jdo_option_ConnectionURL: jdbc:postgresql://hive-metastore/metastore
-      SERVICE_PRECONDITION: "hive-metastore:9083"
-    ports:
-      - "10000:10000"
-    networks:
-      - bigdata_network
-    depends_on:
-      - hive-metastore
-
-  hive-metastore:
-    image: bde2020/hive:2.3.2-postgresql-metastore
-    container_name: bigdata_hive_metastore
-    environment:
-      SERVICE_PRECONDITION: "namenode:9870 datanode:9864 postgres:5432"
-    command: /opt/hive/bin/hive --service metastore
-    ports:
-      - "9083:9083"
-    networks:
-      - bigdata_network
-    depends_on:
-      - postgres
-      - namenode
-      - datanode
+    profiles:
+      - superset
 
 volumes:
   postgres_data:
-  namenode_data:
-  datanode_data:
 
 networks:
   bigdata_network:
