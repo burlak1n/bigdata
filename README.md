@@ -22,10 +22,12 @@
 ## 🛠 Технологический стек
 
 - **База данных**: PostgreSQL 15
+- **Big Data**: Hadoop 3.2.1 + Hive 2.3.2
+- **Визуализация**: Apache Superset
 - **Пакетный менеджер**: UV (быстрая альтернатива pip)
 - **Анализ данных**: Python (pandas, numpy)
 - **ML**: scikit-learn (Random Forest)
-- **Визуализация**: matplotlib, seaborn
+- **Графики**: matplotlib, seaborn
 - **Оркестрация**: Docker Compose
 - **Внешние источники**: погодные данные, праздники США
 
@@ -41,7 +43,10 @@ source .venv/bin/activate
 # 2. Запуск инфраструктуры
 make start
 
-# 3. Загрузка данных
+# 3. Инициализация Superset (первый запуск)
+make superset-init
+
+# 4. Загрузка данных
 make load
 
 # Справка по командам
@@ -59,23 +64,40 @@ uv venv
 source .venv/bin/activate  # или .venv\Scripts\activate на Windows
 uv pip install -r requirements.txt
 
-# 3. Запуск PostgreSQL и Jupyter
+# 3. Запуск инфраструктуры
 docker-compose up -d
 
-# 4. Анализ Parquet файлов
+# 4. Инициализация Superset (первый запуск)
+docker exec -it bigdata_superset superset fab create-admin --username admin --firstname Admin --lastname User --email admin@admin.com --password admin
+docker exec -it bigdata_superset superset db upgrade
+docker exec -it bigdata_superset superset init
+
+# 5. Анализ Parquet файлов
 python scripts/download_data.py
 
-# 5. Загрузка в БД
+# 6. Загрузка в БД
 python scripts/load_to_postgres.py
 ```
 
+### Доступ к сервисам
+
+| Сервис | URL | Логин |
+|--------|-----|-------|
+| Jupyter | http://localhost:8888 | - |
+| Superset | http://localhost:8088 | admin / admin |
+| Hadoop UI | http://localhost:9870 | - |
+| PostgreSQL | localhost:5432 | admin / admin123 |
+| Hive | localhost:10000 | - |
+
 ### Анализ данных
 
-Откройте Jupyter: http://localhost:8888
-
-Notebooks:
+**Jupyter Notebooks:**
 - `01_data_exploration.ipynb` - Анализ и проверка гипотез
 - `02_ml_model.ipynb` - ML модель предсказания чаевых
+
+**Apache Superset:**
+1. Добавьте источник данных PostgreSQL
+2. Создайте дашборды для визуализации гипотез
 
 **Примечание**: Данные должны быть в папке `data/` (Parquet файлы с https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page)
 
@@ -93,7 +115,8 @@ bigdata/
 │   └── load_to_postgres.py
 ├── sql/                           # SQL схемы
 │   └── 01_create_tables.sql
-├── docker-compose.yml
+├── docker-compose.yml              # PostgreSQL, Hadoop, Hive, Superset, Jupyter
+├── Makefile                        # Автоматизация команд
 ├── requirements.txt
 └── README.md
 ```
