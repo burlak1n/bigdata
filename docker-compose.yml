@@ -31,10 +31,12 @@ services:
   superset:
     image: apache/superset:latest
     container_name: bigdata_superset
+    user: root
     ports:
       - "8088:8088"
     environment:
       SUPERSET_SECRET_KEY: supersecretkey123
+    entrypoint: ["/bin/sh", "-c", "/app/.venv/bin/python -m ensurepip && /app/.venv/bin/python -m pip install psycopg2-binary && exec su superset -c '/usr/bin/run-server.sh'"]
     networks:
       - bigdata_network
     profiles:

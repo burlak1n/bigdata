@@ -72,6 +72,15 @@ superset-init:
 	@echo ""
 	@echo "📖 Подробное руководство: SUPERSET_GUIDE.md"
 
+superset-dashboards:
+	@echo "🎨 Создание дашбордов в Superset..."
+	@if [ ! -f .venv/bin/python ]; then \
+		echo "❌ Виртуальное окружение не найдено. Запустите: make setup"; \
+		exit 1; \
+	fi
+	.venv/bin/python scripts/create_dashboards.py
+	@echo "✅ Дашборды созданы"
+
 reset-db:
 	@echo "🔄 Очистка таблиц БД..."
 	docker exec bigdata_postgres psql -U admin -d taxidata -c "DROP TABLE IF EXISTS taxi_trips, weather_data, holidays CASCADE;"
@@ -93,7 +102,8 @@ help:
 	@echo "  make load-full      - Полная загрузка всех данных"
 	@echo "  make load-external  - Только внешние данные (погода + праздники)"
 	@echo "  make analyze        - Анализ Parquet файлов"
-	@echo "  make superset-init  - Инициализация Superset (первый раз)"
-	@echo "  make reset-db       - Очистка таблиц БД"
-	@echo "  make clean          - Полная очистка (контейнеры + venv)"
+	@echo "  make superset-init       - Инициализация Superset (первый раз)"
+	@echo "  make superset-dashboards - Автоматическое создание дашбордов"
+	@echo "  make reset-db            - Очистка таблиц БД"
+	@echo "  make clean               - Полная очистка (контейнеры + venv)"
 
